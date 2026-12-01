@@ -11,6 +11,7 @@ import { SubscriptionScreen } from '@/components/subscription-screen';
 import { DebtsScreen } from '@/app/(protected)/more/[section]';
 import { SettingsScreen } from '@/components/settings-screen';
 import { AccountToolsScreen } from '@/components/account-tools-screen';
+import { LegalLinks } from '@/components/legal-links';
 import { SupportScreen } from '@/components/support-screen';
 import { ControlHeights, Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -159,6 +160,8 @@ export default function MoreScreen() {
         ) : role ? (
           <EmptyState title="No additional sections" description="There are no other workspace tools available for your role." />
         ) : null}
+
+        <LegalLinks />
 
         <View style={styles.session}>
           <SectionHeader title="Session" />

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth';
 import { Button, Card, Input, KeyboardAwareScrollView } from '@/components/ui';
+import { LegalLinks } from '@/components/legal-links';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -56,6 +57,10 @@ export default function LoginScreen() {
       setError('Enter your email first, then request a password reset.');
       return;
     }
+    if (!normalizedEmail.includes('@')) {
+      setError('Password reset requires the email address on your account. For phone-based accounts, contact yahyaweeko@gmail.com.');
+      return;
+    }
 
     setSubmitting(true);
     const result = await sendPasswordReset(normalizedEmail);
@@ -79,7 +84,7 @@ export default function LoginScreen() {
 
           <Card style={styles.card}>
             <Text style={[styles.title, { color: theme.text }]}>Welcome back</Text>
-            <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Sign in with your MyInventory account.</Text>
+            <Text style={[styles.subtitle, { color: theme.textSecondary }]}>Sign in with your MyInventory email or phone-based account.</Text>
 
             {!configured && <Text style={[styles.message, { color: theme.warning }]}>Add the public Supabase environment variables to connect this app.</Text>}
             {error && <Text accessibilityRole="alert" style={[styles.message, { color: theme.danger }]}>{error}</Text>}
@@ -88,13 +93,14 @@ export default function LoginScreen() {
 
             <Input
               autoCapitalize="none"
-              autoComplete="email"
+              autoComplete="username"
               autoCorrect={false}
-              keyboardType="email-address"
-              label="Email"
-              placeholder="you@example.com"
+              keyboardType="default"
+              label="Email or phone"
+              placeholder="Email or phone with country code"
+              helperText="For phone sign-in, include the full international number (for example, +252...)."
               returnKeyType="next"
-              textContentType="emailAddress"
+              textContentType="username"
               value={email}
               onChangeText={setEmail}
             />
@@ -139,6 +145,7 @@ export default function LoginScreen() {
             </Link>}
           </Card>
 
+          <LegalLinks />
           <Text style={[styles.footer, { color: theme.textMuted }]}>Use the same account as the MyInventory web app.</Text>
       </KeyboardAwareScrollView>
     </SafeAreaView>

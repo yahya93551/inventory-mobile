@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth';
 import { Button, Card, Input, KeyboardAwareScrollView } from '@/components/ui';
+import { LegalLinks } from '@/components/legal-links';
 import { Radius, Spacing, Typography } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -183,6 +184,7 @@ export default function SignupScreen() {
             </Pressable>
           </Link>
         </Card>
+        <LegalLinks />
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );

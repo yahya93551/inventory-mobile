@@ -20,6 +20,10 @@ const questions = [
     answer: 'Wait up to 5 minutes while the app checks for an update. If it is still pending, contact support and include your payment reference. Do not start another checkout while the payment is pending.',
   },
   {
+    question: 'How do I request cancellation or a refund?',
+    answer: 'Contact support. Subscriptions are prepaid and do not automatically renew. A cancellation request does not end an already-paid term. Refund requests are reviewed individually and are not guaranteed.',
+  },
+  {
     question: 'How can I export my workspace data?',
     answer: 'Open More > Privacy & data, then choose the export format you need. The export is downloaded to your device.',
   },
@@ -29,7 +33,7 @@ const questions = [
   },
   {
     question: 'How do I request account deletion?',
-    answer: 'Open More > Privacy & data and submit a deletion request. Your account is not deleted until you complete the confirmation sent by email.',
+    answer: 'Open More > Privacy & data and submit a request for manual review. Submitting a request does not automatically delete your account or workspace data.',
   },
   {
     question: 'How do I import products?',
@@ -42,11 +46,13 @@ export function SupportScreen({ onBack }: { onBack?: () => void }) {
   const [expandedQuestion, setExpandedQuestion] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
 
-  const openContact = async (phone: string, method: 'whatsapp' | 'phone') => {
+  const openContact = async (phone: string, method: 'whatsapp' | 'phone' | 'email') => {
     setLinkError(null);
     const url = method === 'whatsapp'
       ? `https://wa.me/${phone}?text=${encodeURIComponent('Hello, I need help with My Inventory.')}`
-      : `tel:+${phone}`;
+      : method === 'email'
+        ? `mailto:${phone}?subject=${encodeURIComponent('MyInventory support request')}`
+        : `tel:+${phone}`;
 
     try {
       await Linking.openURL(url);
@@ -61,6 +67,13 @@ export function SupportScreen({ onBack }: { onBack?: () => void }) {
         <Card style={styles.card}>
           <SectionHeader title="Contact support" detail="WhatsApp and phone support are available 9 AM–5 PM GMT+3." />
           {linkError ? <FeedbackMessage message={linkError} /> : null}
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => void openContact('yahyaweeko@gmail.com', 'email')}
+            style={({ pressed }) => [pressed && styles.pressed]}
+          >
+            <Text style={[styles.phone, { color: theme.primaryStrong }]}>yahyaweeko@gmail.com</Text>
+          </Pressable>
           <View style={styles.contacts}>
             {supportContacts.map((contact) => (
               <View key={contact.phone} style={[styles.contact, { borderColor: theme.border }]}>

@@ -5,6 +5,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { appStorage } from '@/lib/storage';
 import { callWebApi } from '@/lib/web-api';
+import { createPhoneFallbackEmail, isPhoneNumber } from '@/lib/phone-number';
 
 type MFAChallenge = { factorId: string; challengeId: string; method: 'totp' | 'phone'; expiresAt: number };
 type AuthResult = { error: string | null; mfaRequired?: boolean };
@@ -209,8 +210,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     configured: isSupabaseConfigured,
     mfaChallenge,
-    async signIn(email, password) {
+    async signIn(identifier, password) {
       if (!isSupabaseConfigured) return { error: 'Supabase is not configured for this app.' };
+
+      const trimmedIdentifier = identifier.trim();
+      const email = trimmedIdentifier.includes('@')
+        ? trimmedIdentifier.toLowerCase()
+        : isPhoneNumber(trimmedIdentifier)
+          ? createPhoneFallbackEmail(trimmedIdentifier)
+          : null;
+      if (!email) return { error: 'Enter a valid email address or phone number in international format.' };
 
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) return { error: getErrorMessage(error) };

@@ -495,7 +495,7 @@ function PrivacyScreen({ onBack }: { onBack?: () => void }) {
   const requestDeletion = () => {
     Alert.alert(
       'Request account deletion?',
-      'This starts an account deletion request. You will need to follow the confirmation instructions sent to your email; this does not immediately delete your account.',
+      'This records a deletion request for manual review. No account or workspace data will be deleted automatically.',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Request deletion', style: 'destructive', onPress: () => { void (async () => {
@@ -507,7 +507,7 @@ function PrivacyScreen({ onBack }: { onBack?: () => void }) {
               method: 'POST',
               body: JSON.stringify({ confirm: true }),
             });
-            setMessage(result.message || 'Deletion request created. Follow the confirmation instructions sent to your email.');
+            setMessage(result.message || 'Your account deletion request was recorded for manual review. No data has been deleted.');
           } catch (requestError) {
             setError(messageOf(requestError, 'Unable to request account deletion.'));
           } finally {
@@ -531,7 +531,7 @@ function PrivacyScreen({ onBack }: { onBack?: () => void }) {
           <Button label={`Request ${format.toUpperCase()} export`} loading={busy} disabled={busy} onPress={() => void requestExport()} />
         </Card>
         <Card style={styles.section}>
-          <SectionHeader title="Account deletion" detail="Starts the protected email-confirmation workflow. Your account is not deleted until that confirmation is completed." />
+          <SectionHeader title="Account deletion" detail="Submit a request for manual review. This does not automatically delete your account or workspace data." />
           <Button label="Request account deletion" variant="danger" disabled={busy} onPress={requestDeletion} />
         </Card>
         {error ? <FeedbackMessage message={error} variant="error" /> : null}

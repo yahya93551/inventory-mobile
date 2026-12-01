@@ -21,6 +21,15 @@ export function isPhoneNumber(phone: string) {
   return /^\+\d{7,15}$/.test(normalizePhoneNumber(phone));
 }
 
+export function createPhoneFallbackEmail(phone: string) {
+  const normalized = normalizePhoneNumber(phone);
+  if (!isPhoneNumber(normalized)) {
+    throw new Error('Invalid phone number');
+  }
+
+  return `${normalized.slice(1)}@phone.inventory.local`;
+}
+
 export function splitPhoneNumber(phone: string, defaultCode = '+252') {
   const normalized = normalizePhoneNumber(phone);
   if (!normalized) return { countryCode: defaultCode, phone: '' };

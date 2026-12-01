@@ -216,6 +216,20 @@ export function SubscriptionScreen({ onBack }: { onBack?: () => void } = {}) {
     }
   }, [payment?.referenceId]);
 
+  const openPolicySupport = async (topic: 'cancellation' | 'refund') => {
+    const request = topic === 'cancellation'
+      ? 'I would like to request cancellation of my prepaid MyInventory subscription. I understand access normally continues until the paid term expires.'
+      : 'I would like to discuss a refund for my MyInventory subscription. Please review my payment.';
+    const url = `https://wa.me/252686859656?text=${encodeURIComponent(`Hello, ${request}`)}`;
+    try {
+      await Linking.openURL(url);
+    } catch (linkError) {
+      setPaymentError(linkError instanceof Error
+        ? `Unable to open WhatsApp: ${linkError.message}`
+        : 'Unable to open WhatsApp. Please try again or contact support manually.');
+    }
+  };
+
   const active = subscription?.status === 'active';
   const pending = subscription?.status === 'pending';
   const paymentPending = payment?.status === 'pending';
@@ -315,8 +329,17 @@ export function SubscriptionScreen({ onBack }: { onBack?: () => void } = {}) {
             {subscription && <View style={styles.statusDetails}>
               <Text style={[styles.body, { color: theme.text }]}>{plans[subscription.plan && subscription.plan in plans ? subscription.plan : 'basic'].title} · ${Number(subscription.monthly_fee ?? 5).toFixed(2)}/month</Text>
               <Text style={[styles.meta, { color: theme.textSecondary }]}>Active until: {formatDate(subscription.active_until)}</Text>
-              <Text style={[styles.meta, { color: theme.textSecondary }]}>Next billing date: {formatDate(subscription.next_billing_date)}</Text>
+              <Text style={[styles.meta, { color: theme.textSecondary }]}>Paid through: {formatDate(subscription.next_billing_date ?? subscription.active_until)}</Text>
             </View>}
+          </Card>
+          <Card style={styles.policyCard}>
+            <SectionHeader title="Prepaid subscription, cancellation & refunds" detail="Each payment covers a fixed term and does not automatically renew. Renew manually if you want to continue." />
+            <Text style={[styles.meta, { color: theme.textSecondary }]}>You may request cancellation at any time. Cancellation does not end an already-paid term; access normally remains until it expires unless the account is legitimately suspended. There are no recurring charges to cancel.</Text>
+            <Text style={[styles.meta, { color: theme.textSecondary }]}>Refund requests are reviewed individually and are not guaranteed. Duplicate payments, payment errors, and verified billing issues may be reviewed for correction or refund.</Text>
+            <View style={styles.supportSection}>
+              <Button label="Request cancellation" variant="secondary" fullWidth onPress={() => void openPolicySupport('cancellation')} />
+              <Button label="Discuss a refund" variant="secondary" fullWidth onPress={() => void openPolicySupport('refund')} />
+            </View>
           </Card>
           {error ? <FeedbackMessage message={error} /> : null}
           {paymentError ? <FeedbackMessage message={`Unable to refresh payment status: ${paymentError}`} /> : null}
@@ -454,6 +477,7 @@ const styles = StyleSheet.create({
   content: { gap: Spacing.lg, paddingBottom: Spacing.xxl },
   section: { gap: Spacing.md },
   statusCard: { gap: Spacing.md },
+  policyCard: { gap: Spacing.md },
   statusTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: Spacing.md },
   status: { ...Typography.caption, fontWeight: '700', borderRadius: Radius.sm, overflow: 'hidden', paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs },
   statusDetails: { gap: Spacing.xs },
